@@ -7,10 +7,17 @@ const read=k=>{try{return localStorage.getItem('mc-'+k)}catch{return null}}
 const save=(k,v)=>{try{localStorage.setItem('mc-'+k,v)}catch{}}
 let zh=read('language')==='zh',dark=read('theme')==='dark'
 const tr=(a,b)=>zh?b:a
+// Selected TreeRing examples from Epoch 600, step 132000. Distances use the archived 50-step detector.
 const pairs=[
- ['0066','Lanterns','灯笼'],['0687','Gold filigree','金色面饰',46.53,67.56],['0178','Castle','城堡'],
- ['0600','Breaking wave','海浪'],['0109','Fur texture','毛发纹理',55.90,69.53],['0553','Clouds','云端',47.60,73.53],
- ['0505','Silhouettes','剪影'],['0381','Monochrome portrait','黑白肖像',49.87,70.79],['0594','Glass towers','玻璃幕墙']
+ ["0950", "Coastal cliffs", "海崖", 46.15, 67.04, 48],
+ ["0067", "Two-toned eyes", "异瞳猫", 45.71, 67.12, 31],
+ ["0934", "Lakeside sunset", "湖畔晚霞", 45.48, 66.77, 54],
+ ["0851", "Misty peaks", "雾中群峰", 47.35, 68.01, 46],
+ ["0891", "Woodland glow", "林间微光", 45.84, 68.64, 41],
+ ["0569", "Quiet cove", "静谧海湾", 45.54, 68.08, 50],
+ ["0391", "Under sail", "扬帆", 44.35, 69.2, 52],
+ ["0336", "Plums", "一碗李子", 47.75, 69.13, 44],
+ ["0049", "Above the clouds", "云端漫步", 44.57, 69.66, 62]
 ]
 let start=0,mode='split',table='main',version='revision'
 const capacity=()=>matchMedia('(max-width:680px)').matches?1:matchMedia('(max-width:850px)').matches?2:3
@@ -81,7 +88,7 @@ modal.onclick=e=>{
  if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close()
 }
 modal.onclose=()=>focusArea.replaceChildren()
-function frame(data,expanded=false,pos=50){
+function frame(data,expanded=false,pos=data[5]){
  const [id,en,cn,a,b]=data,title=tr(en,cn)
  const path='assets/'+id+'-'
  const f=document.createElement('div')
@@ -106,9 +113,9 @@ function frame(data,expanded=false,pos=50){
   btn.setAttribute('aria-label',tr('Enlarge','放大')+' · '+title)
   btn.innerHTML=icon('expand')
   btn.onclick=()=>{
-   show(title+' · TreeRing',false)
+   show(title+' · TreeRing · '+tr('Epoch 600','第 600 轮'),false)
    focusArea.append(frame(data,true,$('input',f)?.value))
-   $('#modalInfo').textContent=difference?tr('Absolute RGB difference at 4× brightness. Bright areas indicate larger changes.','RGB 逐通道绝对差异放大 4 倍。越亮表示变化越大。'):a?tr('TreeRing distance was '+a.toFixed(2)+' before processing and '+b.toFixed(2)+' after. The detector flags distances at or below 66.35.','TreeRing 检测距离由 '+a.toFixed(2)+' 变为 '+b.toFixed(2)+'。距离不超过 66.35 时判为检出。'):tr('Drag the divider to inspect local changes at 512 × 512 resolution.','拖动分隔线，在 512 × 512 原始图像中查看局部变化。')
+   $('#modalInfo').textContent=difference?tr('Absolute RGB difference at 4× brightness. Bright areas indicate larger changes.','RGB 逐通道绝对差异放大 4 倍。越亮表示变化越大。'):tr('TreeRing distance was '+a.toFixed(2)+' before processing and '+b.toFixed(2)+' after. The detector flags distances at or below 66.35.','TreeRing 检测距离由 '+a.toFixed(2)+' 变为 '+b.toFixed(2)+'。距离不超过 66.35 时判为检出。')
   }
   f.append(btn)
  }
@@ -117,7 +124,7 @@ function frame(data,expanded=false,pos=50){
 function gallery(){
  const group=Math.floor(start/count)
  $('#photos').replaceChildren(...pairs.slice(start,start+count).map(d=>frame(d)))
- $('#hint').textContent=mode==='diff'?tr('Absolute RGB differences amplified 4×. Brighter pixels indicate larger changes.','RGB 绝对差异放大 4 倍。像素越亮表示变化越大。'):tr('Drag a divider to compare each TreeRing input with its MarkCleaner output.','拖动分隔线，对比 TreeRing 水印输入和 MarkCleaner 输出。')
+ $('#hint').textContent=mode==='diff'?tr('Absolute RGB differences amplified 4×. Brighter pixels indicate larger changes.','RGB 绝对差异放大 4 倍。像素越亮表示变化越大。'):tr('Drag to compare selected TreeRing examples from MarkCleaner (epoch 600).','拖动分隔线，对比精选的 TreeRing 水印输入和 MarkCleaner 第 600 轮输出。')
  $('#pages').replaceChildren()
  for(let i=0;i<Math.ceil(pairs.length/count);i++){
   const b=document.createElement('button')
